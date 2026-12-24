@@ -51,7 +51,7 @@ File names look like `2026-01-15_09h30_PST_Weekly sync_Session-09h32.docx`.
 
 - **The calendar, OneDrive location, template file and connections are placeholders.** The original values were private.
   The flow will not work until you set your own, as described below.
-- **This cleaned package has not been import-tested.** Test it in a non-production environment first.
+- **Test it in a non-production environment first.** Every organization's setup and policies differ.
 - It uses the legacy package format, not a Power Platform solution.
 - It is provided as is, without warranty or support. It is not affiliated with or endorsed by Microsoft.
 
@@ -145,3 +145,7 @@ python scripts/build.py                            # rebuild dist/TranscriptExtr
 
 Never commit a raw export: it holds your email address, tenant ID and connection details. For extra protection, list
 your own private terms in `private-terms.txt`, which Git ignores.
+
+## License
+
+[MIT](LICENSE)
