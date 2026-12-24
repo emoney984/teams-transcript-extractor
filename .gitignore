@@ -1,0 +1,9 @@
+# Private terms used by scripts/check_private.py
+private-terms.txt
+
+# Raw Power Automate exports hold account and tenant details
+exports/
+*.zip
+!dist/TranscriptExtractor.zip
+
+__pycache__/

@@ -1,0 +1,141 @@
+{
+  "schema": "1.0",
+  "details": {
+    "displayName": "TranscriptExtractor_v2",
+    "description": "",
+    "createdTime": "2000-01-01T00:00:00.0000000Z",
+    "packageTelemetryId": "12c10277-2a11-5bce-b782-8bb4301aaf53",
+    "creator": "N/A",
+    "sourceEnvironment": ""
+  },
+  "resources": {
+    "4724455e-95b7-5f5b-8489-70c8249a0a02": {
+      "type": "Microsoft.Flow/flows",
+      "suggestedCreationType": "New",
+      "creationType": "Existing, New, Update",
+      "details": {
+        "displayName": "Auto-Save Teams Transcripts to OneDrive"
+      },
+      "configurableBy": "User",
+      "hierarchy": "Root",
+      "dependsOn": [
+        "7dbfb864-8879-5294-9d1d-565574969be3",
+        "57c0ab60-d57d-588f-86ca-7805a227e013",
+        "01f941e0-1f2b-5bed-b9d8-2aad21354caa",
+        "bf0f0df1-49f2-510d-b5c1-0c7910d7aea6",
+        "6ca8579d-0e17-596a-b10a-57eabd31ed5a",
+        "2b35a89d-00b7-55ba-9d89-bc7e4126ed26",
+        "e5d42bb0-c714-564e-b2ad-59dffc508576",
+        "57b3bc68-49ee-5da5-91e6-f91d30cacd66"
+      ]
+    },
+    "7dbfb864-8879-5294-9d1d-565574969be3": {
+      "id": "/providers/Microsoft.PowerApps/apis/shared_office365",
+      "name": "shared_office365",
+      "type": "Microsoft.PowerApps/apis",
+      "suggestedCreationType": "Existing",
+      "details": {
+        "displayName": "Office 365 Outlook",
+        "iconUri": "https://static.powerapps.com/resource/ppcr/releases/v1.0.1831/1.0.1831.5113/office365/icon.png"
+      },
+      "configurableBy": "System",
+      "hierarchy": "Child",
+      "dependsOn": []
+    },
+    "57c0ab60-d57d-588f-86ca-7805a227e013": {
+      "type": "Microsoft.PowerApps/apis/connections",
+      "suggestedCreationType": "Existing",
+      "creationType": "Existing",
+      "details": {
+        "displayName": "Office 365 Outlook connection",
+        "iconUri": "https://static.powerapps.com/resource/ppcr/releases/v1.0.1831/1.0.1831.5113/office365/icon.png"
+      },
+      "configurableBy": "User",
+      "hierarchy": "Child",
+      "dependsOn": [
+        "7dbfb864-8879-5294-9d1d-565574969be3"
+      ]
+    },
+    "01f941e0-1f2b-5bed-b9d8-2aad21354caa": {
+      "id": "/providers/Microsoft.PowerApps/apis/shared_teams",
+      "name": "shared_teams",
+      "type": "Microsoft.PowerApps/apis",
+      "suggestedCreationType": "Existing",
+      "details": {
+        "displayName": "Microsoft Teams",
+        "iconUri": "https://static.powerapps.com/resource/ppcr/BV3/1.2.3975.54/teams/icon.png"
+      },
+      "configurableBy": "System",
+      "hierarchy": "Child",
+      "dependsOn": []
+    },
+    "bf0f0df1-49f2-510d-b5c1-0c7910d7aea6": {
+      "type": "Microsoft.PowerApps/apis/connections",
+      "suggestedCreationType": "Existing",
+      "creationType": "Existing",
+      "details": {
+        "displayName": "Microsoft Teams connection",
+        "iconUri": "https://static.powerapps.com/resource/ppcr/BV3/1.2.3975.54/teams/icon.png"
+      },
+      "configurableBy": "User",
+      "hierarchy": "Child",
+      "dependsOn": [
+        "01f941e0-1f2b-5bed-b9d8-2aad21354caa"
+      ]
+    },
+    "6ca8579d-0e17-596a-b10a-57eabd31ed5a": {
+      "id": "/providers/Microsoft.PowerApps/apis/shared_onedriveforbusiness",
+      "name": "shared_onedriveforbusiness",
+      "type": "Microsoft.PowerApps/apis",
+      "suggestedCreationType": "Existing",
+      "details": {
+        "displayName": "OneDrive for Business",
+        "iconUri": "https://static.powerapps.com/resource/ppcr/releases/v1.0.1827/1.0.1827.4902/onedriveforbusiness/icon.png"
+      },
+      "configurableBy": "System",
+      "hierarchy": "Child",
+      "dependsOn": []
+    },
+    "2b35a89d-00b7-55ba-9d89-bc7e4126ed26": {
+      "type": "Microsoft.PowerApps/apis/connections",
+      "suggestedCreationType": "Existing",
+      "creationType": "Existing",
+      "details": {
+        "displayName": "OneDrive for Business connection",
+        "iconUri": "https://static.powerapps.com/resource/ppcr/releases/v1.0.1827/1.0.1827.4902/onedriveforbusiness/icon.png"
+      },
+      "configurableBy": "User",
+      "hierarchy": "Child",
+      "dependsOn": [
+        "6ca8579d-0e17-596a-b10a-57eabd31ed5a"
+      ]
+    },
+    "e5d42bb0-c714-564e-b2ad-59dffc508576": {
+      "id": "/providers/Microsoft.PowerApps/apis/shared_wordonlinebusiness",
+      "name": "shared_wordonlinebusiness",
+      "type": "Microsoft.PowerApps/apis",
+      "suggestedCreationType": "Existing",
+      "details": {
+        "displayName": "Word Online (Business)",
+        "iconUri": "https://static.powerapps.com/resource/ppcr/2026-12-03/1.2.3989.105/wordonlinebusiness/icon.png"
+      },
+      "configurableBy": "System",
+      "hierarchy": "Child",
+      "dependsOn": []
+    },
+    "57b3bc68-49ee-5da5-91e6-f91d30cacd66": {
+      "type": "Microsoft.PowerApps/apis/connections",
+      "suggestedCreationType": "Existing",
+      "creationType": "Existing",
+      "details": {
+        "displayName": "Word Online (Business) connection",
+        "iconUri": "https://static.powerapps.com/resource/ppcr/2026-12-03/1.2.3989.105/wordonlinebusiness/icon.png"
+      },
+      "configurableBy": "User",
+      "hierarchy": "Child",
+      "dependsOn": [
+        "e5d42bb0-c714-564e-b2ad-59dffc508576"
+      ]
+    }
+  }
+}

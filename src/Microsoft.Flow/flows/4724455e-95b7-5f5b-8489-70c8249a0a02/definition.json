@@ -1,0 +1,394 @@
+{
+  "name": "274c3288-f96f-5fb9-8703-d29f66cf07a2",
+  "id": "/providers/Microsoft.Flow/flows/274c3288-f96f-5fb9-8703-d29f66cf07a2",
+  "type": "Microsoft.Flow/flows",
+  "properties": {
+    "apiId": "/providers/Microsoft.PowerApps/apis/shared_logicflows",
+    "displayName": "Auto-Save Teams Transcripts to OneDrive",
+    "definition": {
+      "metadata": {
+        "provisioningMethod": "FromDefinition"
+      },
+      "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+      "contentVersion": "undefined",
+      "parameters": {
+        "$connections": {
+          "defaultValue": {},
+          "type": "Object"
+        },
+        "$authentication": {
+          "defaultValue": {},
+          "type": "SecureObject"
+        }
+      },
+      "triggers": {
+        "Recurrence": {
+          "recurrence": {
+            "frequency": "Minute",
+            "interval": 10,
+            "timeZone": "British Columbia Standard Time",
+            "startTime": "2026-12-14T17:00:00.000Z"
+          },
+          "evaluatedRecurrence": {
+            "frequency": "Minute",
+            "interval": 10,
+            "timeZone": "British Columbia Standard Time",
+            "startTime": "2026-12-14T17:00:00.000Z"
+          },
+          "metadata": {
+            "operationMetadataId": "d65987f7-4056-5ea7-a87b-93883fa5dbd8"
+          },
+          "type": "Recurrence"
+        }
+      },
+      "actions": {
+        "Get_calendar_view_of_events_(V3)": {
+          "runAfter": {
+            "EndDate": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "8be52dff-a64b-5983-9709-2fffd597d9b2"
+          },
+          "type": "OpenApiConnection",
+          "inputs": {
+            "host": {
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_office365",
+              "connectionName": "shared_office365",
+              "operationId": "GetEventsCalendarViewV3"
+            },
+            "parameters": {
+              "calendarId": "REPLACE_WITH_CALENDAR",
+              "startDateTimeUtc": "@outputs('StartDate')",
+              "endDateTimeUtc": "@outputs('EndDate')"
+            },
+            "authentication": "@parameters('$authentication')"
+          }
+        },
+        "StartDate": {
+          "runAfter": {},
+          "metadata": {
+            "operationMetadataId": "16e1ae41-1fb6-522b-a5b9-8ee1fecdc91c"
+          },
+          "type": "Compose",
+          "inputs": "@addDays(utcNow(), -1, 'yyyy-MM-ddTHH:mm:ssZ')"
+        },
+        "EndDate": {
+          "runAfter": {
+            "StartDate": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "8c027c6b-df5f-5600-921a-15ff183772ec"
+          },
+          "type": "Compose",
+          "inputs": "@formatDateTime(utcNow(), 'yyyy-MM-ddTHH:mm:ssZ')"
+        },
+        "Apply_to_each": {
+          "foreach": "@outputs('Get_calendar_view_of_events_(V3)')?['body/value']",
+          "actions": {
+            "MeetingBody": {
+              "runAfter": {},
+              "metadata": {
+                "operationMetadataId": "e643e59a-9e9f-53dc-a260-3b651ebba785"
+              },
+              "type": "Compose",
+              "inputs": "@items('Apply_to_each')?['body']"
+            },
+            "Condition": {
+              "actions": {
+                "TeamsJoinURL": {
+                  "runAfter": {},
+                  "metadata": {
+                    "operationMetadataId": "577e374c-8674-50cc-9226-0651eec93318"
+                  },
+                  "type": "Compose",
+                  "inputs": "@concat(\n  'https://teams.microsoft.com/meet/',\n  first(\n    split(\n      last(\n        split(\n          string(outputs('MeetingBody')),\n          'https://teams.microsoft.com/meet/'\n        )\n      ),\n      '</a>'\n    )\n  )\n)\n"
+                },
+                "Get_an_online_meeting": {
+                  "runAfter": {
+                    "TeamsJoinURL": [
+                      "Succeeded"
+                    ]
+                  },
+                  "metadata": {
+                    "operationMetadataId": "fc946332-2cdd-569b-b853-5a58f8712129"
+                  },
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "host": {
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_teams",
+                      "connectionName": "shared_teams-1",
+                      "operationId": "GetOnlineMeeting"
+                    },
+                    "parameters": {
+                      "lookupType": "joinWebUrl",
+                      "lookupValue": "@outputs('TeamsJoinURL')"
+                    },
+                    "authentication": "@parameters('$authentication')"
+                  }
+                },
+                "List_meeting_transcripts": {
+                  "runAfter": {
+                    "Get_an_online_meeting": [
+                      "Succeeded"
+                    ]
+                  },
+                  "metadata": {
+                    "operationMetadataId": "b41f301a-fcf5-52f8-ba66-04ed09680b0a"
+                  },
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "host": {
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_teams",
+                      "connectionName": "shared_teams-1",
+                      "operationId": "ListMeetingTranscripts"
+                    },
+                    "parameters": {
+                      "meetingId": "@outputs('Get_an_online_meeting')?['body/id']"
+                    },
+                    "authentication": "@parameters('$authentication')"
+                  }
+                },
+                "Apply_to_each_1": {
+                  "foreach": "@outputs('List_meeting_transcripts')?['body/value']",
+                  "actions": {
+                    "Get_meeting_transcript_content": {
+                      "runAfter": {},
+                      "metadata": {
+                        "operationMetadataId": "b234586d-bea4-592b-8fbb-99c0fc4b8708"
+                      },
+                      "type": "OpenApiConnection",
+                      "inputs": {
+                        "host": {
+                          "apiId": "/providers/Microsoft.PowerApps/apis/shared_teams",
+                          "connectionName": "shared_teams-1",
+                          "operationId": "GetMeetingTranscriptContent"
+                        },
+                        "parameters": {
+                          "meetingId": "@items('Apply_to_each_1')?['meetingId']",
+                          "transcriptId": "@items('Apply_to_each_1')?['id']"
+                        },
+                        "authentication": "@parameters('$authentication')"
+                      }
+                    },
+                    "TranscriptText": {
+                      "runAfter": {
+                        "Get_meeting_transcript_content": [
+                          "Succeeded"
+                        ]
+                      },
+                      "metadata": {
+                        "operationMetadataId": "70958b88-404b-53cc-ada2-4ec4bf8982d7"
+                      },
+                      "type": "Compose",
+                      "inputs": "@body('Get_meeting_transcript_content')"
+                    },
+                    "TranscriptFileName": {
+                      "runAfter": {
+                        "TranscriptText": [
+                          "Succeeded"
+                        ]
+                      },
+                      "metadata": {
+                        "operationMetadataId": "582f4f47-090a-5134-b525-fa2761e52379"
+                      },
+                      "type": "Compose",
+                      "inputs": "@concat(\n  formatDateTime(\n    convertTimeZone(\n      items('Apply_to_each')?['start'],\n      'UTC',\n      'Pacific Standard Time'\n    ),\n    'yyyy-MM-dd_HH'\n  ),\n  'h',\n  formatDateTime(\n    convertTimeZone(\n      items('Apply_to_each')?['start'],\n      'UTC',\n      'Pacific Standard Time'\n    ),\n    'mm'\n  ),\n  '_',\n  if(\n    equals(\n      convertTimeZone(\n        items('Apply_to_each')?['start'],\n        'UTC',\n        'Pacific Standard Time',\n        'zzz'\n      ),\n      '-07:00'\n    ),\n    'PDT',\n    'PST'\n  ),\n  '_',\n  replace(\n    replace(\n      replace(\n        replace(\n          replace(\n            replace(\n              replace(\n                items('Apply_to_each')?['subject'],\n                '/', '-'\n              ),\n              '\\', '-'\n            ),\n            ':', '-'\n          ),\n          '*', ''\n        ),\n        '?', ''\n      ),\n      '\"', ''\n    ),\n    '|', '-'\n  ),\n  '_Session-',\n  formatDateTime(\n    convertTimeZone(\n      items('Apply_to_each_1')?['createdDateTime'],\n      'UTC',\n      'Pacific Standard Time'\n    ),\n    'HH'\n  ),\n  'h',\n  formatDateTime(\n    convertTimeZone(\n      items('Apply_to_each_1')?['createdDateTime'],\n      'UTC',\n      'Pacific Standard Time'\n    ),\n    'mm'\n  ),\n  '.docx'\n)"
+                    },
+                    "Get_file_metadata_using_path": {
+                      "runAfter": {
+                        "TranscriptFileName": [
+                          "Succeeded"
+                        ]
+                      },
+                      "metadata": {
+                        "operationMetadataId": "ad94b50f-78e9-5f16-92d3-f8fd7d22513a"
+                      },
+                      "type": "OpenApiConnection",
+                      "inputs": {
+                        "host": {
+                          "apiId": "/providers/Microsoft.PowerApps/apis/shared_onedriveforbusiness",
+                          "connectionName": "shared_onedriveforbusiness",
+                          "operationId": "GetFileMetadataByPath"
+                        },
+                        "parameters": {
+                          "path": "@concat(\n  '/Meeting Transcripts/',\n  outputs('TranscriptFileName')\n)\n"
+                        },
+                        "authentication": "@parameters('$authentication')"
+                      }
+                    },
+                    "FileNotFoundCheck": {
+                      "actions": {
+                        "Populate_a_Microsoft_Word_template": {
+                          "runAfter": {},
+                          "metadata": {
+                            "operationMetadataId": "d4146108-f71f-5a41-9da1-5037f916c42b"
+                          },
+                          "type": "OpenApiConnection",
+                          "inputs": {
+                            "host": {
+                              "apiId": "/providers/Microsoft.PowerApps/apis/shared_wordonlinebusiness",
+                              "connectionName": "shared_wordonlinebusiness",
+                              "operationId": "CreateFileItem"
+                            },
+                            "parameters": {
+                              "source": "me",
+                              "drive": "REPLACE_WITH_DRIVE",
+                              "file": "REPLACE_WITH_TEMPLATE_FILE",
+                              "dynamicFileSchema/1631899281": "@outputs('TranscriptText')",
+                              "dynamicFileSchema/2137441106": "@items('Apply_to_each')?['subject']",
+                              "dynamicFileSchema/-880471639": "@items('Apply_to_each')?['start']"
+                            },
+                            "authentication": "@parameters('$authentication')"
+                          }
+                        },
+                        "Create_file": {
+                          "runAfter": {
+                            "Populate_a_Microsoft_Word_template": [
+                              "Succeeded"
+                            ]
+                          },
+                          "metadata": {
+                            "operationMetadataId": "59b46e45-59ee-57a2-9bff-f92d10e68a1d"
+                          },
+                          "type": "OpenApiConnection",
+                          "inputs": {
+                            "host": {
+                              "apiId": "/providers/Microsoft.PowerApps/apis/shared_onedriveforbusiness",
+                              "connectionName": "shared_onedriveforbusiness",
+                              "operationId": "CreateFile"
+                            },
+                            "parameters": {
+                              "folderPath": "/Meeting Transcripts",
+                              "name": "@outputs('TranscriptFileName')",
+                              "body": "@body('Populate_a_Microsoft_Word_template')"
+                            },
+                            "authentication": "@parameters('$authentication')"
+                          },
+                          "runtimeConfiguration": {
+                            "contentTransfer": {
+                              "transferMode": "Chunked"
+                            }
+                          }
+                        }
+                      },
+                      "runAfter": {
+                        "Get_file_metadata_using_path": [
+                          "Succeeded",
+                          "Failed"
+                        ]
+                      },
+                      "expression": {
+                        "and": [
+                          {
+                            "equals": [
+                              "@outputs('Get_file_metadata_using_path')?['statusCode']",
+                              404
+                            ]
+                          }
+                        ]
+                      },
+                      "metadata": {
+                        "operationMetadataId": "d2a2648a-5a5e-5770-8e6a-c892cae00323"
+                      },
+                      "type": "If"
+                    }
+                  },
+                  "runAfter": {
+                    "TranscriptLookupError": [
+                      "Skipped"
+                    ]
+                  },
+                  "metadata": {
+                    "operationMetadataId": "b380a6b8-2fdf-53fb-9415-31e4654f52ed"
+                  },
+                  "type": "Foreach"
+                },
+                "TranscriptLookupError": {
+                  "runAfter": {
+                    "List_meeting_transcripts": [
+                      "Failed",
+                      "TimedOut"
+                    ]
+                  },
+                  "metadata": {
+                    "operationMetadataId": "35329d3f-416c-59f6-9418-104cd9935c1a"
+                  },
+                  "type": "Compose",
+                  "inputs": "Transcript lookup failed or access denied. Skipping this meeting."
+                }
+              },
+              "runAfter": {
+                "MeetingBody": [
+                  "Succeeded"
+                ]
+              },
+              "expression": {
+                "and": [
+                  {
+                    "contains": [
+                      "@outputs('MeetingBody')",
+                      "teams.microsoft.com/meet/"
+                    ]
+                  }
+                ]
+              },
+              "metadata": {
+                "operationMetadataId": "a7c2d43a-cf73-5d15-8f32-2adce4ffffea"
+              },
+              "type": "If"
+            }
+          },
+          "runAfter": {
+            "Get_calendar_view_of_events_(V3)": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "fec33a3f-34a0-58f7-a20e-64cbf305c78b"
+          },
+          "type": "Foreach"
+        }
+      }
+    },
+    "connectionReferences": {
+      "shared_office365": {
+        "connectionName": "placeholder-shared_office365",
+        "source": "Embedded",
+        "id": "/providers/Microsoft.PowerApps/apis/shared_office365",
+        "tier": "NotSpecified",
+        "apiName": "office365",
+        "isProcessSimpleApiReferenceConversionAlreadyDone": false
+      },
+      "shared_teams-1": {
+        "connectionName": "placeholder-shared_teams-1",
+        "source": "Embedded",
+        "id": "/providers/Microsoft.PowerApps/apis/shared_teams",
+        "tier": "NotSpecified",
+        "apiName": "teams",
+        "isProcessSimpleApiReferenceConversionAlreadyDone": false
+      },
+      "shared_onedriveforbusiness": {
+        "connectionName": "placeholder-shared_onedriveforbusiness",
+        "source": "Embedded",
+        "id": "/providers/Microsoft.PowerApps/apis/shared_onedriveforbusiness",
+        "tier": "NotSpecified",
+        "apiName": "onedriveforbusiness",
+        "isProcessSimpleApiReferenceConversionAlreadyDone": false
+      },
+      "shared_wordonlinebusiness": {
+        "connectionName": "placeholder-shared_wordonlinebusiness",
+        "source": "Embedded",
+        "id": "/providers/Microsoft.PowerApps/apis/shared_wordonlinebusiness",
+        "tier": "NotSpecified",
+        "apiName": "wordonlinebusiness",
+        "isProcessSimpleApiReferenceConversionAlreadyDone": false
+      }
+    },
+    "flowFailureAlertSubscribed": false,
+    "isManaged": false
+  }
+}
